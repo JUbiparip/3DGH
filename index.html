@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plastenik 3D Pro – Kompletni Projektni Alat</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js">
+    </script>
+    <style>
+        :root {
+            --bg: #0b0f18;
+            --panel-bg: #131c2a;
+            --text: #dde3ee;
+            --accent: #4ade80;
+            --accent2: #60a5fa;
+            --warn: #fbbf24;
+            --danger: #f87171;
+            --border: #2d3a50;
+            --input-bg: #0a121f;
+            --radius: 6px;
+            --orange: #fb923c;
+            --purple: #a78bfa;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            user-select: none;
+        }
+        .panel {
+            width: 490px;
+            min-width: 490px;
+            background: var(--panel-bg);
+            display: flex;
+            flex-direction: column;
+            padding: 6px;
+            gap: 3px;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.7);
+            border-right: 1px solid var(--border);
+        }
+        .app-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 2px;
+        }
+        .app-header h1 {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--accent);
+            flex: 1;
+        }
+        .project-name-wrap {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2px 6px;
+        }
+        .project-name-wrap span {
+            font-size: 0.45rem;
+            color: #6b7a99;
+        }
+        .project-name-wrap input {
+            background: transparent;
+            border: none;
+            color: var(--accent);
+            font-size: 0.65rem;
+            font-weight: 700;
+            width: 120px;
+            outline: none;
+        }
+        .layer-tabs {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+        }
+        .layer-tab {
+            flex: 1;
+            min-width: 42px;
+            text-align: center;
+            padding: 4px 1px;
+            background: #1e2a3a;
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            font-size: 0.42rem;
+            font-weight: 700;
+            border: 2px solid transparent;
+            transition: all 0.15s;
+        }
+        .layer-tab.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: #0f2218;
+        }
+        .layer-content {
+            display: none;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .layer-content.active {
+            display: flex;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+        .form-group label {
+            font-size: 0.47rem;
+            font-weight: 700;
+            color: #6b7a99;
+            text-transform: uppercase;
+            letter-spacing: .2px;
+        }
+        .form-group input,
+        .form-group select {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 3px 5px;
+            border-radius: 3px;
+            font-size: 0.6rem;
+            width: 100%;
+            font-family: inherit;
+        }
+        .form-row {
+            display: flex;
+            gap: 3px;
+            align-items: flex-end;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        .btn {
+            padding: 4px 7px;
+            border: none;
+            border-radius: 3px;
+            font-weight: 700;
+            font-size: 0.5rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            transition: all .2s;
+        }
+        .btn-accent {
+            background: var(--accent);
+            color: #000;
+        }
+        .btn-blue {
+            background: var(--accent2);
+            color: #000;
+        }
+        .btn-orange {
+            background: var(--orange);
+            color: #000;
+        }
+        .btn-purple {
+            background: var(--purple);
+            color: #000;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: #fff;
+        }
+        .btn-outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .btn-sm {
+            padding: 2px 5px;
+            font-size: 0.42rem;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .custom-elements-list {
+            max-height: 52px;
+            overflow-y: auto;
+            margin-top: 1px;
+            font-size: 0.4rem;
+        }
+        .custom-element-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e2a3a;
+            border-radius: 2px;
+            padding: 1px 3px;
+            margin-bottom: 1px;
+        }
+        .custom-element-item button {
+            background: var(--danger);
+            border: none;
+            color: #fff;
+            border-radius: 2px;
+            padding: 0 3px;
+            cursor: pointer;
+            font-size: 0.4rem;
+        }
+        .readonly-input {
+            background: #1e2a3a !important;
+            border: 1px dashed #4ade80 !important;
+            color: #4ade80 !important;
+            font-weight: 700;
+            cursor: default;
+        }
+        .viewer-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+        .viewer-3d {
+            flex: 1;
+            position: relative;
+            cursor: grab;
+            min-height: 300px;
+        }
+        .viewer-3d:active {
+            cursor: grabbing;
+        }
+        .viewer-3d canvas {
+            display: block;
+        }
+        .viewer-2d {
+            height: 170px;
+            position: relative;
+            background: #0b0f18;
+            border-top: 2px solid var(--border);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .viewer-2d.active {
+            display: flex;
+        }
+        .viewer-2d canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .viewer-label {
+            position: absolute;
+            top: 4px;
+            left: 6px;
+            background: rgba(0, 0, 0, .75);
+            color: #fff;
+            padding: 1px 5px;
+            border-radius: 2px;
+            font-size: 0.43rem;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .coords-hud {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            background: rgba(0, 0, 0, .8);
+            color: var(--accent);
+            padding: 1px 5px;
+            border-radius: 2px;
+            font-size: 0.43rem;
+            font-weight: 700;
+            z-index: 5;
+            pointer-events: none;
+            font-family: monospace;
+        }
+        .sun-indicator {
+            position: absolute;
+            top: 22px;
+            right: 6px;
+            background: rgba(0, 0, 0, .8);
+            color: #fbbf24;
+            padding: 1px 5px;
+            border-radius: 2px;
+            font-size: 0.42rem;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .cube-controls {
+            position: absolute;
+            bottom: 60px;
+            right: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+            gap: 2px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 4px;
+            border-radius: 6px;
+        }
+        .cube-btn {
+            width: 32px;
+            height: 32px;
+            background: #1e2a3a;
+            border: 1px solid var(--border);
+            color: #fff;
+            font-size: 0.55rem;
+            cursor: pointer;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-weight: 700;
+        }
+        .cube-btn:hover {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+        }
+        .cube-btn.top {
+            grid-column: 2;
+            grid-row: 1;
+        }
+        .cube-btn.front {
+            grid-column: 2;
+            grid-row: 2;
+        }
+        .cube-btn.right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+        .cube-btn.back {
+            grid-column: 2;
+            grid-row: 3;
+        }
+        .cube-btn.left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+        .cube-btn.bottom {
+            grid-column: 2;
+            grid-row: 3;
+            opacity: 0.7;
+        }
+        .cube-label {
+            color: #6b7a99;
+            font-size: 0.35rem;
+            text-align: center;
+            pointer-events: none;
+        }
+        .hint {
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, .7);
+            color: #aaa;
+            padding: 1px 8px;
+            border-radius: 20px;
+            font-size: 0.38rem;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .troskovnik-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.46rem;
+            margin-top: 4px;
+        }
+        .troskovnik-table th,
+        .troskovnik-table td {
+            border: 1px solid var(--border);
+            padding: 3px 4px;
+            text-align: center;
+        }
+        .troskovnik-table th {
+            background: #1e2a3a;
+            color: #fff;
+            font-size: 0.46rem;
+        }
+        .troskovnik-table input {
+            width: 55px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: #fff;
+            text-align: center;
+            font-size: 0.46rem;
+            padding: 2px;
+            border-radius: 2px;
+        }
+        .toggle-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            font-size: 0.46rem;
+            flex-wrap: wrap;
+        }
+        details summary {
+            cursor: pointer;
+            font-size: 0.5rem;
+            font-weight: 700;
+            color: var(--accent2);
+            padding: 2px 0;
+            user-select: none;
+        }
+        details>div {
+            margin-top: 3px;
+            padding: 4px;
+            background: #111a28;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+        .section-label {
+            font-size: 0.52rem;
+            font-weight: 700;
+            color: var(--warn);
+            text-transform: uppercase;
+            padding: 2px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 3px;
+        }
+        .calc-panel {
+            background: #0a1520;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 6px;
+        }
+        .calc-result {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .calc-item {
+            background: #131e2e;
+            border-radius: 4px;
+            padding: 4px 6px;
+        }
+        .calc-item .val {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .calc-item .lbl {
+            font-size: 0.36rem;
+            color: #6b7a99;
+            text-transform: uppercase;
+        }
+        .status-ok {
+            color: #4ade80;
+            font-weight: 700;
+        }
+        .status-warn {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+        .status-danger {
+            color: #f87171;
+            font-weight: 700;
+        }
+        .wind-bar {
+            height: 8px;
+            background: #1e2a3a;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 2px;
+        }
+        .wind-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width .5s;
+        }
+        .win-open-badge {
+            display: inline-block;
+            background: #4ade80;
+            color: #000;
+            font-size: 0.36rem;
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 2px;
+            margin-left: 4px;
+        }
+        .win-closed-badge {
+            display: inline-block;
+            background: #374151;
+            color: #9ca3af;
+            font-size: 0.36rem;
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 2px;
+            margin-left: 4px;
+        }
+        #report-container {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            width: 800px;
+            background: #fff;
+            color: #000;
+            padding: 20px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            .panel {
+                width: 100%;
+                min-width: 100%;
+                max-height: 45vh;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            .viewer-container {
+                height: 55vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="panel" id="panel">
+        <div class="app-header">
+            <h1>🏡 Plastenik 3D Pro</h1>
+            <div class="project-name-wrap">
+                <span>📁</span>
+                <input type="text" id="projectName" value="Moj Plastenik" placeholder="Naziv projekta...">
+            </div>
+        </div>
+        <div class="layer-tabs" id="layerTabs">
+            <span class="layer-tab active" data-layer="projektovanje">📐 Projekat</span>
+            <span class="layer-tab" data-layer="prozori">🪟 Prozori</span>
+            <span class="layer-tab" data-layer="temelji">⚓ Temelj</span>
+            <span class="layer-tab" data-layer="proracun">🔬 Proračun</span>
+            <span class="layer-tab" data-layer="vjetar">💨 Vjetar</span>
+            <span class="layer-tab" data-layer="izgradnja">🔨 Izgradnja</span>
+            <span class="layer-tab" data-layer="uzgoj">🌱 Uzgoj</span>
+            <span class="layer-tab" data-layer="zivot">💧 Život</span>
+            <span class="layer-tab" data-layer="troskovnik">💰 Troškovnik</span>
+        </div>
+        <!-- PROJEKTOVANJE -->
+        <div class="layer-content active" id="layerProjektovanje">
+            <div class="form-row">
+                <div class="form-group"><label>Tip plastenika</label><select id="typeSelect"><option value="arch">Luk-tunel</option><option value="asymmetric">Jednostrešni</option><option value="gable">Dvostrešni</option></select></div>
+                <div class="form-group"><label>Strana (ulaz)</label><select id="compassDir"><option value="N">Sjever</option><option value="S" selected>Jug</option><option value="E">Istok</option><option value="W">Zapad</option></select></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Širina X (m)</label><input type="number" id="widthInput" value="3.2" step="0.1" min="1"></div>
+                <div class="form-group"><label>Broj lukova</label><input type="number" id="numArchesInput" value="7" step="1" min="2"></div>
+            </div>
+            <div class="form-group"><label>Razmak lukova (m)</label><input type="number" id="spacingInput" value="1.0" step="0.1" min="0.3"><div style="display:flex;gap:3px;margin-top:2px;"><span class="btn btn-sm btn-outline quick-btn" data-spacing="1.0">1m</span><span class="btn btn-sm btn-outline quick-btn" data-spacing="1.5">1.5m</span><span class="btn btn-sm btn-outline quick-btn" data-spacing="2.0">2m</span></div></div>
+            <div class="form-group"><label>Dužina Z (m)</label><input type="text" id="lengthDisplay" value="6.0" readonly class="readonly-input"></div>
+            <div id="dynamicHeights">
+                <div class="form-group" id="hArch"><label>Visina luka Y (m)</label><input type="number" id="heightArch" value="2.1" step="0.1"></div>
+                <div class="form-group" id="hAsymH" style="display:none"><label>Viša strana Y</label><input type="number" id="heightAsymHigh" value="2.1" step="0.1"></div>
+                <div class="form-group" id="hAsymL" style="display:none"><label>Niža strana Y</label><input type="number" id="heightAsymLow" value="1.5" step="0.1"></div>
+                <div class="form-group" id="hGableW" style="display:none"><label>Visina zida Y</label><input type="number" id="heightGableWall" value="1.6" step="0.1"></div>
+                <div class="form-group" id="hGableR" style="display:none"><label>Visina krova Y</label><input type="number" id="heightGableRoof" value="0.8" step="0.1"></div>
+            </div>
+            <details><summary>🖱 Ručni unos PVC/letve</summary><div><div class="form-row"><div class="form-group"><label>X (klik)</label><input type="text" id="clickX" value="0.00" readonly class="readonly-input"></div><div class="form-group"><label>Y (klik)</label><input type="text" id="clickY" value="0.00" readonly class="readonly-input"></div><div class="form-group"><label>Z (klik)</label><input type="text" id="clickZ" value="3.00" readonly class="readonly-input"></div></div><div class="form-row"><div class="form-group"><label>Orijentacija</label><select id="clickOrient"><option value="horizontal">Horizontalno (Z)</option><option value="vertical">Vertikalno (Y)</option></select></div><div class="form-group"><label>Vrsta</label><select id="clickType"><option value="pipe">PVC cev</option><option value="lath">Letva</option></select></div></div><div class="form-row" id="clickHorizontalRow"><div class="form-group"><label>Z početak</label><input type="number" id="clickZstart" value="2.0" step="0.1"></div><div class="form-group"><label>Z kraj</label><input type="number" id="clickZend" value="4.0" step="0.1"></div></div><div class="form-row" id="clickVerticalRow" style="display:none"><div class="form-group"><label>Y početak</label><input type="number" id="clickYstart" value="0.0" step="0.1" min="0"></div><div class="form-group"><label>Y kraj</label><input type="number" id="clickYend" value="2.0" step="0.1"></div></div><div class="form-group" id="clickLathDimGroup" style="display:none"><label>Dimenzije letve</label><select id="clickLathDim"><option value="3x5">3×5 cm</option><option value="5x8">5×8 cm</option><option value="4x6">4×6 cm</option></select></div><button class="btn btn-outline btn-sm" id="addClickBtn">➕ Dodaj ručno</button><div id="clickList" class="custom-elements-list"></div></div></details>
+            <details><summary>🔢 Auto unos PVC/letve</summary><div><div class="form-row"><div class="form-group"><label>X ref</label><select id="autoXRef"><option value="left">Levo</option><option value="center" selected>Centar</option><option value="right">Desno</option></select></div><div class="form-group"><label>X pomak</label><input type="number" id="autoXOff" value="0.0" step="0.1"></div></div><div class="form-row"><div class="form-group"><label>Orijentacija</label><select id="autoOrient"><option value="horizontal">Horizontalno</option><option value="vertical">Vertikalno</option></select></div><div class="form-group"><label>Vrsta</label><select id="autoType"><option value="pipe">PVC cev</option><option value="lath">Letva</option></select></div></div><div class="form-row" id="autoHorizontalRow"><div class="form-group"><label>Z ref</label><select id="autoZRef"><option value="start">Početak</option><option value="middle">Sredina</option><option value="end">Kraj</option></select></div><div class="form-group"><label>Z pomak</label><input type="number" id="autoZOff" value="0.0" step="0.1"></div><div class="form-group"><label>Dužina Z</label><input type="number" id="autoLen" value="3.0" step="0.1" min="0.1"></div></div><div class="form-row" id="autoVerticalRow" style="display:none"><div class="form-group"><label>Z pozicija</label><input type="number" id="autoZ" value="3.0" step="0.1"></div><div class="form-group"><label>Y početak</label><input type="number" id="autoYstart" value="0.0" step="0.1" min="0"></div><div class="form-group"><label>Y kraj</label><input type="number" id="autoYend" value="2.0" step="0.1"></div></div><div class="form-group" id="autoLathDimGroup" style="display:none"><label>Dimenzije letve</label><select id="autoLathDim"><option value="3x5">3×5 cm</option><option value="5x8">5×8 cm</option><option value="4x6">4×6 cm</option></select></div><button class="btn btn-outline btn-sm" id="addAutoBtn">➕ Dodaj auto</button><div id="autoList" class="custom-elements-list"></div></div></details>
+            <details><summary>🚪 Vrata</summary><div><div class="form-row"><div class="form-group"><label>Širina X</label><input type="number" id="doorW" value="1.0" step="0.1"></div><div class="form-group"><label>Visina Y</label><input type="number" id="doorH" value="2.0" step="0.1"></div></div><div class="form-row"><div class="form-group"><label>X ref</label><select id="doorXRef"><option value="center" selected>Centar</option><option value="left">Levo</option><option value="right">Desno</option></select></div><div class="form-group"><label>X pomak</label><input type="number" id="doorXOff" value="0.0" step="0.1"></div></div><div class="form-row"><div class="form-group"><label>Z pozicija</label><input type="number" id="doorZ" value="0.0" step="0.1"></div><div class="form-group"><label>Materijal</label><select id="doorMat"><option value="pipe">PVC</option><option value="lath">Letva</option></select></div></div><button class="btn btn-outline btn-sm" id="addDoorBtn">➕ Dodaj</button><div id="doorList" class="custom-elements-list"></div></div></details>
+            <details><summary>🦾 T-nosač</summary><div><div class="form-row"><div class="form-group"><label>X ref</label><select id="tXRef"><option value="center" selected>Centar</option><option value="left">Levo</option><option value="right">Desno</option></select></div><div class="form-group"><label>X pomak</label><input type="number" id="tXOff" value="0.0" step="0.1"></div></div><div class="form-row"><div class="form-group"><label>Z pozicija</label><input type="number" id="tZ" value="3.0" step="0.1"></div><div class="form-group"><label>Materijal</label><select id="tMat"><option value="pipe">PVC</option><option value="lath">Letva</option></select></div></div><div class="form-row"><div class="form-group"><label>Visina Y</label><input type="number" id="tH" value="2.0" step="0.1"></div><div class="form-group"><label>Širina X</label><input type="number" id="tW" value="0.8" step="0.1"></div></div><button class="btn btn-outline btn-sm" id="addTBtn">➕ Dodaj</button><div id="tList" class="custom-elements-list"></div></div></details>
+            <div class="form-group"><label>Simulacija sunca (sat)</label><input type="range" id="sunSlider" min="0" max="24" value="12" step="0.5" style="width:100%"></div>
+            <div class="toggle-row"><label><input type="checkbox" id="show2D"> Prikaži 2D tlocrt</label></div>
+        </div>
+        <!-- PROZORI -->
+        <div class="layer-content" id="layerProzori">
+            <div class="section-label">🪟 Bočni prozori – PVC lučna konstrukcija</div>
+            <p style="font-size:0.42rem;color:#6b7a99;line-height:1.4">Prozori prate krivinu luka. Konstruisani od PVC cijevi. Imaju kliznu konstrukciju za otvaranje/zatvaranje. Kliknite na 3D model za X poziciju.</p>
+            <div class="form-row"><div class="form-group"><label>X (klik iz 3D)</label><input type="text" id="winX" value="1.60" readonly class="readonly-input"></div><div class="form-group"><label>Strana</label><select id="winSide"><option value="left">Lijeva</option><option value="right">Desna</option></select></div></div>
+            <div class="form-row"><div class="form-group"><label>Z početak (m)</label><input type="number" id="winZstart" value="1.0" step="0.1"></div><div class="form-group"><label>Z dužina (m)</label><input type="number" id="winZlen" value="1.0" step="0.1" min="0.2"></div></div>
+            <div class="form-row"><div class="form-group"><label>Y1 od poda (m)</label><input type="number" id="winY1" value="0.5" step="0.1" min="0.1"></div><div class="form-group"><label>Y2 krajnja (m)</label><input type="number" id="winY2" value="1.5" step="0.1" min="0.2"></div></div>
+            <div class="form-group"><label>Prečnik PVC cijevi prozora</label><select id="winPipeSize"><option value="0.020">∅20mm (standard)</option><option value="0.025">∅25mm (ojačani)</option><option value="0.032">∅32mm (heavy)</option></select></div>
+            <button class="btn btn-accent btn-sm" id="addArcWinBtn">➕ Dodaj lučni prozor</button>
+            <div id="arcWinList" class="custom-elements-list" style="max-height:80px"></div>
+            <div style="height:1px;background:var(--border);margin:4px 0"></div>
+            <div class="section-label">🎭 Animacija otvaranja prozora</div>
+            <div class="form-row"><div class="form-group"><label>Ugao otvaranja (°)</label><input type="range" id="winOpenAngle" min="0" max="90" value="0" step="5" style="width:100%"></div><div class="form-group"><label style="color:var(--accent);" id="winAngleLabel">0° (zatvoreno)</label></div></div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;"><button class="btn btn-sm btn-outline" onclick="window.setWinAngle(0)">🔒 Zatvori</button><button class="btn btn-sm btn-accent" onclick="window.setWinAngle(45)">↕ Pola</button><button class="btn btn-sm btn-orange" onclick="window.setWinAngle(90)">🌬 Potpuno</button><button class="btn btn-sm btn-blue" id="winToggleBtn" onclick="window.toggleAllWindows()">🔄 Sve Prozore</button></div>
+            <div id="winStatusInfo" style="font-size:0.41rem;color:#9ca3af;margin-top:2px"></div>
+        </div>
+        <!-- TEMELJI -->
+        <div class="layer-content" id="layerTemelji">
+            <div class="section-label">⚓ Vrsta temeljenja PVC cijevi</div>
+            <p style="font-size:0.42rem;color:#9ca3af;line-height:1.4;">Način ugradnje PVC cijevi u tlo direktno utiče na statičku nosivost plastenika.</p>
+            <div class="form-group"><label>Način ugradnje</label><select id="foundationType" style="font-size:0.6rem;"><option value="buried">🌍 Ukopano u zemlju (PVC cijev zakopana 30-60cm)</option><option value="driven">🔨 Zabijeno u zemlju (šipovljenje 40-80cm)</option><option value="sleeved">🔗 Šipke + PVC na šipke (armirano)</option><option value="concrete">🧱 Betonski temelj (zaliven betonom)</option></select></div>
+            <div id="foundationDetails" style="margin-top:4px;"></div>
+            <div class="form-group" style="margin-top:4px"><label>Dubina ugradnje (cm)</label><input type="number" id="foundDepth" value="50" step="5" min="20" max="150"></div>
+            <div class="form-group"><label>Tip tla</label><select id="soilType"><option value="soft">Mekano (glina, mulj) – slaba nosivost</option><option value="medium" selected>Srednje (ilovača) – standardno</option><option value="hard">Tvrdo (šljunak, pijesak) – dobra nosivost</option><option value="rock">Stjenovito – odlična nosivost</option></select></div>
+            <div id="foundationResult" class="calc-panel" style="margin-top:4px;font-size:0.46rem;"></div>
+        </div>
+        <!-- STATIČKI PRORAČUN -->
+        <div class="layer-content" id="layerProracun">
+            <div class="section-label">🔬 Statički proračun konstrukcije</div>
+            <p style="font-size:0.42rem;color:#9ca3af;line-height:1.4;">Proračun nosivosti PVC konstrukcije prema dimenzijama, opterećenju i tipu PVC cijevi.</p>
+            <div class="form-row"><div class="form-group"><label>Prečnik PVC cijevi luka</label><select id="pvcDiam"><option value="25">∅25mm – stijenka 1.5mm</option><option value="32" selected>∅32mm – stijenka 2.0mm</option><option value="40">∅40mm – stijenka 2.5mm</option><option value="50">∅50mm – stijenka 3.0mm</option><option value="63">∅63mm – stijenka 3.5mm</option></select></div></div>
+            <div class="form-row"><div class="form-group"><label>Snijeg (kg/m²)</label><input type="number" id="snowLoad" value="40" step="5" min="0" max="300"></div><div class="form-group"><label>Vjetar (km/h)</label><input type="number" id="calcWindSpeed" value="80" step="5" min="0" max="250"></div></div>
+            <div class="form-row"><div class="form-group"><label>Težina najlona (g/m²)</label><select id="foilWeight"><option value="100">100 g/m² – tanka</option><option value="150" selected>150 g/m² – standard</option><option value="200">200 g/m² – ojačana</option></select></div></div>
+            <button class="btn btn-purple" style="width:100%" id="calcBtn">🔬 Izračunaj nosivost</button>
+            <div id="calcResults" class="calc-panel" style="margin-top:6px;display:none;"><div class="calc-result" id="calcResultGrid"></div><div id="calcVerdict" style="margin-top:6px;padding:6px;border-radius:4px;font-size:0.48rem;border:1px solid var(--border)"></div></div>
+        </div>
+        <!-- VJETAR -->
+        <div class="layer-content" id="layerVjetar">
+            <div class="section-label">💨 Simulacija udara vjetra</div>
+            <p style="font-size:0.42rem;color:#9ca3af;line-height:1.4;">Analiza opterećenja vjetrom. Prikazuje da li plastenik može izdržati zadanu brzinu vjetra i da li su lukovi previše razmaknuti.</p>
+            <div class="form-row"><div class="form-group"><label>Brzina vjetra (km/h)</label><input type="number" id="windSpeed" value="80" step="5" min="10" max="280"></div><div class="form-group"><label>Smjer vjetra</label><select id="windDir"><option value="front">Frontalni (S→N)</option><option value="side">Bočni (W→E)</option><option value="diagonal">Dijagonalni 45°</option></select></div></div>
+            <div class="form-group"><label>Regija opterećenja</label><select id="windZone"><option value="1">Zona 1 – niska (max 90 km/h)</option><option value="2" selected>Zona 2 – srednja (max 130 km/h)</option><option value="3">Zona 3 – visoka (max 160 km/h)</option><option value="4">Zona 4 – primorska (max 200 km/h)</option></select></div>
+            <button class="btn btn-blue" style="width:100%" id="windCalcBtn">💨 Simuliraj vjetar</button>
+            <div id="windResults" style="margin-top:6px;display:none;"><div id="windBars" style="display:flex;flex-direction:column;gap:4px;"></div><div id="windVerdict" style="margin-top:6px;padding:6px;border-radius:4px;font-size:0.46rem;border:1px solid var(--border)"></div><div id="windSpacer" style="margin-top:4px;padding:4px;background:#111a28;border-radius:4px;font-size:0.43rem;border:1px solid var(--border)"></div></div>
+        </div>
+        <!-- IZGRADNJA -->
+        <div class="layer-content" id="layerIzgradnja">
+            <div class="form-row"><div class="form-group"><label>X (m)</label><input type="number" id="lathX" value="0.0" step="0.1"></div><div class="form-group"><label>Z (m)</label><input type="number" id="lathZ" value="0.0" step="0.1"></div><div class="form-group"><label>Orijentacija</label><select id="lathOrient"><option value="horizontal">Horizontalno</option><option value="vertical">Vertikalno</option></select></div></div>
+            <div class="form-row" id="lathHorizontalRow"><div class="form-group"><label>Y visina</label><input type="number" id="lathY" value="1.0" step="0.1"></div><div class="form-group"><label>Z početak</label><input type="number" id="lathZstart" value="0.0" step="0.1"></div><div class="form-group"><label>Z kraj</label><input type="number" id="lathZend" value="2.0" step="0.1"></div></div>
+            <div class="form-row" id="lathVerticalRow" style="display:none"><div class="form-group"><label>Y1 početak</label><input type="number" id="lathY1" value="0.0" step="0.1"></div><div class="form-group"><label>Y2 kraj</label><input type="number" id="lathY2" value="2.0" step="0.1"></div></div>
+            <div class="form-row"><div class="form-group"><label>Materijal</label><select id="lathMatType"><option value="wood">Drvo</option><option value="pvc">PVC</option></select></div><div class="form-group"><label>Dimenzije</label><select id="lathDim"><option value="3x5">3×5 cm</option><option value="5x8">5×8 cm</option><option value="4x6">4×6 cm</option></select></div></div>
+            <button class="btn btn-outline btn-sm" id="addLathBtn">➕ Dodaj letvu</button><div id="lathList" class="custom-elements-list"></div>
+        </div>
+        <!-- UZGOJ -->
+        <div class="layer-content" id="layerUzgoj">
+            <div class="form-row"><div class="form-group"><label>Vrsta</label><select id="plantType"><option value="tomato">Paradajz</option><option value="pepper">Paprika</option><option value="cucumber">Krastavac</option></select></div><div class="form-group"><label>Visina Y</label><input type="number" id="plantHeight" value="1.2" step="0.1" min="0.1"></div></div>
+            <div class="form-row"><div class="form-group"><label>X (m)</label><input type="number" id="plantX" value="0.0" step="0.1"></div><div class="form-group"><label>Z (m)</label><input type="number" id="plantZ" value="3.0" step="0.1"></div></div>
+            <div class="form-group"><label>Sadnja</label><select id="plantMode"><option value="ground">Zemlja</option><option value="bottle">Flaša 13×10</option></select></div>
+            <div class="form-group" id="bottleMountGroup" style="display:none"><label>Montaža</label><select id="bottleMount"><option value="floor">Na pod</option><option value="hang">Objesiti</option></select></div>
+            <div class="form-group" id="hangTargetGroup" style="display:none"><label>Koordinate X,Y,Z</label><input type="text" id="hangTarget" value="0,1.5,3"></div>
+            <button class="btn btn-outline btn-sm" id="addPlantBtn">➕ Sadnica</button><div id="plantList" class="custom-elements-list"></div>
+        </div>
+        <!-- ŽIVOT -->
+        <div class="layer-content" id="layerZivot">
+            <details><summary>🛢 Bačva</summary><div><div class="form-group"><label>Veličina</label><select id="barrelSize"><option value="1000">1000L (1m³)</option><option value="100">100L bure</option></select></div><div class="form-row"><div class="form-group"><label>X</label><input type="number" id="barrelX" value="1.5" step="0.1"></div><div class="form-group"><label>Z</label><input type="number" id="barrelZ" value="0.5" step="0.1"></div></div><button class="btn btn-outline btn-sm" id="addBarrelBtn">➕ Bačva</button><div id="barrelList" class="custom-elements-list"></div></div></details>
+            <details><summary>💧 Crijevo</summary><div><div class="form-row"><div class="form-group"><label>X</label><input type="number" id="hoseX" value="0.5" step="0.1"></div><div class="form-group"><label>Y</label><input type="number" id="hoseY" value="0.1" step="0.1"></div></div><div class="form-row"><div class="form-group"><label>Z početak</label><input type="number" id="hoseZstart" value="0.0" step="0.1"></div><div class="form-group"><label>Z kraj</label><input type="number" id="hoseZend" value="6.0" step="0.1"></div></div><button class="btn btn-outline btn-sm" id="addHoseBtn">➕ Crijevo</button><div id="hoseList" class="custom-elements-list"></div></div></details>
+            <details><summary>🔌 Spojnica</summary><div><div class="form-row"><div class="form-group"><label>X</label><input type="number" id="connX" value="0.0" step="0.1"></div><div class="form-group"><label>Y</label><input type="number" id="connY" value="0.5" step="0.1"></div><div class="form-group"><label>Z</label><input type="number" id="connZ" value="3.0" step="0.1"></div></div><button class="btn btn-outline btn-sm" id="addConnBtn">➕ Spojnica</button><div id="connList" class="custom-elements-list"></div></div></details>
+            <details><summary>⚡ Električni vod</summary><div><div class="form-row"><div class="form-group"><label>X</label><input type="number" id="elecX" value="0.0" step="0.1"></div><div class="form-group"><label>Y</label><input type="number" id="elecY" value="2.0" step="0.1"></div></div><div class="form-row"><div class="form-group"><label>Z poč.</label><input type="number" id="elecZstart" value="0.0" step="0.1"></div><div class="form-group"><label>Z kraj</label><input type="number" id="elecZend" value="6.0" step="0.1"></div></div><div class="form-row"><div class="form-group"><label>Boja 1</label><input type="color" id="wireColor1" value="#ff0000"></div><div class="form-group"><label>Boja 2</label><input type="color" id="wireColor2" value="#0000ff"></div></div><button class="btn btn-outline btn-sm" id="addElecBtn">➕ Vod</button><div id="elecList" class="custom-elements-list"></div></div></details>
+        </div>
+        <!-- TROŠKOVNIK -->
+        <div class="layer-content" id="layerTroskovnik">
+            <div class="section-label">💰 Troškovnik projekta</div>
+            <div id="troskovnikContent"></div>
+            <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap"><button class="btn btn-orange" id="updateBtn" style="flex:1">🔄 Osvježi</button><button class="btn btn-accent" id="pdfBtn" style="flex:2">📄 Snimi PDF projekat</button></div>
+        </div>
+    </div>
+    <!-- VIEWER -->
+    <div class="viewer-container">
+        <div class="viewer-3d" id="viewer3d">
+            <div class="viewer-label">🎥 3D Prikaz – <span id="projectLabel">Moj Plastenik</span></div>
+            <div class="coords-hud" id="coordsHud">📍 X:0.00 Y:0.00 Z:0.00</div>
+            <div class="sun-indicator" id="sunIndicator">☀️ 12:00</div>
+            <div class="cube-controls">
+                <button class="cube-btn top" title="TOP – Pogled odozgo" onclick="setView('top')">⬆</button>
+                <button class="cube-btn front" title="FRONT – Pogled sprijeda" onclick="setView('front')">▲</button>
+                <button class="cube-btn right" title="RIGHT – Pogled s desna" onclick="setView('right')">►</button>
+                <button class="cube-btn left" title="LEFT – Pogled s lijeva" onclick="setView('left')">◄</button>
+                <button class="cube-btn back" title="BACK – Pogled straga" onclick="setView('back')">▼</button>
+                <button class="cube-btn bottom" title="BOTTOM – Pogled odozdo" onclick="setView('bottom')">⬇</button>
+                <div class="cube-label" style="grid-column:1/4;grid-row:4;">KOCKA PREGLEDA</div>
+            </div>
+            <div class="hint">🖱 Rotiraj | Scroll = Zoom | Klik = Koordinate | Kocka = Brzi pogledi</div>
+        </div>
+        <div class="viewer-2d" id="viewer2d"><div class="viewer-label">📐 2D Tlocrt</div><canvas id="canvas2d"></canvas></div>
+    </div>
+    <div id="report-container"></div>
+
+    <script type="importmap">
+        { "imports": { "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js" } }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/controls/OrbitControls.js';
+
+        const $ = id => document.getElementById(id);
+        const viewer3d = $('viewer3d');
+        const coordsHud = $('coordsHud');
+        const sunIndicator = $('sunIndicator');
+        const show2D = $('show2D');
+        const canvas2d = $('canvas2d');
+        const ctx2d = canvas2d.getContext('2d');
+
+        // THREE setup
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#0b0f18');
+        scene.fog = new THREE.Fog('#0b0f18', 30, 60);
+        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+        camera.position.set(8, 5, -3);
+        const renderer3d = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        renderer3d.shadowMap.enabled = true;
+        renderer3d.shadowMap.type = THREE.PCFSoftShadowMap;
+        viewer3d.appendChild(renderer3d.domElement);
+
+        function resizeRenderer() {
+            const w = viewer3d.clientWidth,
+                h = viewer3d.clientHeight;
+            renderer3d.setSize(w, h);
+            canvas2d.width = viewer3d.clientWidth;
+            canvas2d.height = 170;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+        }
+        resizeRenderer();
+        window.addEventListener('resize', () => { resizeRenderer();
+            draw2D(); });
+
+        const controls = new OrbitControls(camera, renderer3d.domElement);
+        controls.target.set(0, 1.0, 3);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.minDistance = 2;
+        controls.maxDistance = 30;
+
+        const ambientLight = new THREE.AmbientLight('#b8d4ff', 1.2);
+        scene.add(ambientLight);
+        const sunLight = new THREE.DirectionalLight('#fffef5', 4);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.set(2048, 2048);
+        sunLight.shadow.camera.near = 0.5;
+        sunLight.shadow.camera.far = 60;
+        sunLight.shadow.camera.left = -15;
+        sunLight.shadow.camera.right = 15;
+        sunLight.shadow.camera.top = 15;
+        sunLight.shadow.camera.bottom = -2;
+        scene.add(sunLight);
+        const sunSphere = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), new THREE.MeshBasicMaterial({ color: '#ffff00' }));
+        scene.add(sunSphere);
+        scene.add(new THREE.HemisphereLight('#87ceeb', '#3d2b1f', 0.8));
+
+        function updateSunPosition(hour) {
+            const angle = (hour - 6) / 12 * Math.PI;
+            const r = 12;
+            const x = Math.cos(angle) * r,
+                y = Math.sin(angle) * r;
+            sunLight.position.set(x, Math.max(0.5, y), 5);
+            sunSphere.position.set(x, Math.max(0.5, y), 5);
+            sunLight.intensity = y > 0 ? 4 : 1;
+            ambientLight.intensity = y > 0 ? 1.2 : 0.6;
+            const h = Math.floor(hour),
+                m = Math.round((hour - h) * 60);
+            sunIndicator.textContent = `☀️ ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+        }
+        updateSunPosition(12);
+
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: '#3d3226',
+            roughness: 0.9 }));
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = -0.05;
+        ground.receiveShadow = true;
+        scene.add(ground);
+        const modelGroup = new THREE.Group();
+        modelGroup.name = 'modelGroup';
+        scene.add(modelGroup);
+
+        const foilMat = new THREE.MeshPhysicalMaterial({ color: '#c8e6c9', roughness: 0.25, transparent: true, opacity: 0.42,
+            side: THREE.DoubleSide, depthWrite: false });
+        const frameMat = new THREE.MeshStandardMaterial({ color: '#e0e0e0', roughness: 0.35, metalness: 0.7 });
+        const frameMatDark = new THREE.MeshStandardMaterial({ color: '#b0b0b0', roughness: 0.3, metalness: 0.8 });
+        const pipeMat = new THREE.MeshStandardMaterial({ color: '#d0d0d0', roughness: 0.4, metalness: 0.6 });
+        const lathMat = new THREE.MeshStandardMaterial({ color: '#8B5A2B', roughness: 0.7 });
+        const woodMat = new THREE.MeshStandardMaterial({ color: '#A0522D', roughness: 0.65 });
+        const pvcMat2 = new THREE.MeshStandardMaterial({ color: '#c0c0c0', roughness: 0.3, metalness: 0.5 });
+        const hoseMat = new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.7 });
+        const barrelMat = new THREE.MeshStandardMaterial({ color: '#2c5f8a', roughness: 0.4, metalness: 0.3 });
+        const windowPaneMatClosed = new THREE.MeshPhysicalMaterial({ color: '#87CEEB', roughness: 0.2, transparent: true,
+            opacity: 0.55 });
+        const windowPaneMatOpen = new THREE.MeshPhysicalMaterial({ color: '#a8d8f0', roughness: 0.15, transparent: true,
+            opacity: 0.35 });
+
+        function getLathGeom(dimStr) { const [a, b] = (dimStr || '3x5').split('x').map(Number); return { w: a / 100, h: b /
+                100 }; }
+
+        let clickElements = [],
+            autoElements = [],
+            doorFrames = [],
+            tSupports = [],
+            arcWindows = [],
+            laths = [],
+            plants = [],
+            barrels = [],
+            hoses = [],
+            connectors = [],
+            elecWires = [];
+        let lastClickPoint = { x: 0, y: 1.5, z: 3 };
+        let currentLayer = 'projektovanje';
+        let windowOpenAngle = 0;
+
+        $('projectName').addEventListener('input', () => { $('projectLabel').textContent = $('projectName').value ||
+                'Plastenik'; });
+
+        document.querySelectorAll('.layer-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.layer-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.layer-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                currentLayer = tab.dataset.layer;
+                const el = $('layer' + currentLayer.charAt(0).toUpperCase() + currentLayer.slice(1));
+                if (el) el.classList.add('active');
+                if (currentLayer === 'troskovnik') updateTroskovnik();
+                if (currentLayer === 'temelji') updateFoundationInfo();
+                if (currentLayer === 'prozori') updateWindowStatusInfo();
+            });
+        });
+
+        document.querySelectorAll('.quick-btn').forEach(b => b.addEventListener('click', () => { $('spacingInput').value = b
+                .dataset.spacing;
+            updateAll(); }));
+
+        $('clickOrient').addEventListener('change', () => { const isH = $('clickOrient').value === 'horizontal'; $(
+                'clickHorizontalRow').style.display = isH ? 'flex' : 'none';
+            $('clickVerticalRow').style.display = isH ? 'none' : 'flex';
+            $('clickLathDimGroup').style.display = $('clickType').value === 'lath' ? 'flex' : 'none'; });
+        $('clickType').addEventListener('change', () => { $('clickLathDimGroup').style.display = $('clickType').value ===
+                'lath' ? 'flex' : 'none'; });
+        $('autoOrient').addEventListener('change', () => { const isH = $('autoOrient').value === 'horizontal'; $(
+                'autoHorizontalRow').style.display = isH ? 'flex' : 'none';
+            $('autoVerticalRow').style.display = isH ? 'none' : 'flex';
+            $('autoLathDimGroup').style.display = $('autoType').value === 'lath' ? 'flex' : 'none'; });
+        $('autoType').addEventListener('change', () => { $('autoLathDimGroup').style.display = $('autoType').value ===
+                'lath' ? 'flex' : 'none'; });
+        $('lathOrient').addEventListener('change', () => { const isH = $('lathOrient').value === 'horizontal'; $(
+                'lathHorizontalRow').style.display = isH ? 'flex' : 'none';
+            $('lathVerticalRow').style.display = isH ? 'none' : 'flex'; });
+
+        function updateVisibleHeights() { const t = $('typeSelect').value;
+            $('hArch').style.display = t === 'arch' ? 'flex' : 'none';
+            $('hAsymH').style.display = t === 'asymmetric' ? 'flex' : 'none';
+            $('hAsymL').style.display = t === 'asymmetric' ? 'flex' : 'none';
+            $('hGableW').style.display = t === 'gable' ? 'flex' : 'none';
+            $('hGableR').style.display = t === 'gable' ? 'flex' : 'none'; }
+        $('typeSelect').addEventListener('change', () => { updateVisibleHeights();
+            updateAll(); });
+        updateVisibleHeights();
+        $('sunSlider').addEventListener('input', e => updateSunPosition(parseFloat(e.target.value)));
+        $('winOpenAngle').addEventListener('input', e => { windowOpenAngle = parseFloat(e.target.value); const lbl =
+                windowOpenAngle === 0 ? '0° (zatvoreno)' : windowOpenAngle === 90 ? '90° (potpuno otvoreno)' :
+                `${windowOpenAngle}°`;
+            $('winAngleLabel').textContent = lbl;
+            updateAll();
+            updateWindowStatusInfo(); });
+
+        window.setWinAngle = function(deg) { windowOpenAngle = deg;
+            $('winOpenAngle').value = deg; const lbl = deg === 0 ? '0° (zatvoreno)' : deg === 90 ? '90° (potpuno otvoreno)' :
+                `${deg}°`;
+            $('winAngleLabel').textContent = lbl;
+            updateAll();
+            updateWindowStatusInfo(); };
+        let allWindowsOpen = false;
+        window.toggleAllWindows = function() { allWindowsOpen = !allWindowsOpen;
+            setWinAngle(allWindowsOpen ? 90 : 0);
+            $('winToggleBtn').textContent = allWindowsOpen ? '🔒 Zatvori sve' : '🌬 Otvori sve'; };
+
+        function updateWindowStatusInfo() { const el = $('winStatusInfo'); if (arcWindows.length === 0) { el.textContent =
+                    'Nema dodanih prozora.'; return; } const status = windowOpenAngle > 0 ?
+                `<span style="color:#4ade80">🟢 OTVORENI – ${windowOpenAngle}°</span>` :
+                `<span style="color:#6b7a99">⚫ ZATVORENI</span>`;
+            el.innerHTML = `${arcWindows.length} prozora – ${status} | Klizna PVC konstrukcija aktivna`; }
+
+        // KOCKA PREGLEDA
+        window.setView = function(view) {
+            const dims = getDimensions();
+            const maxDim = Math.max(dims.w, dims.L, (dims.h || dims.h1 || (dims.hWall + dims.hRoof) || 2));
+            const cx = 0,
+                cy = maxDim * 0.4,
+                cz = dims.L / 2;
+            const dist = maxDim * 1.8;
+            switch (view) {
+                case 'top':
+                    camera.position.set(cx, cy + dist, cz);
+                    break;
+                case 'bottom':
+                    camera.position.set(cx, cy - dist, cz);
+                    break;
+                case 'front':
+                    camera.position.set(cx, cy, cz - dist);
+                    break;
+                case 'back':
+                    camera.position.set(cx, cy, cz + dist);
+                    break;
+                case 'left':
+                    camera.position.set(cx - dist, cy, cz);
+                    break;
+                case 'right':
+                    camera.position.set(cx + dist, cy, cz);
+                    break;
+            }
+            controls.target.set(cx, cy, cz);
+            controls.update();
+        };
+
+        function computeLength() { return (parseInt($('numArchesInput').value) - 1) * parseFloat($('spacingInput').value); }
+
+        function getBounds() { const w = parseFloat($('widthInput').value) || 3.2; const L = computeLength(); let maxH = 2.1;
+            const t = $('typeSelect').value; if (t === 'arch') maxH = parseFloat($('heightArch').value) || 2.1; else if (t ===
+                'asymmetric') maxH = Math.max(parseFloat($('heightAsymHigh').value) || 2.1, parseFloat($('heightAsymLow')
+                .value) || 1.5); else if (t === 'gable') maxH = (parseFloat($('heightGableWall').value) || 1.6) + (parseFloat(
+                $('heightGableRoof').value) || 0.8); return { w, L, maxH }; }
+
+        function absX(ref, off, w) { return ref === 'left' ? -w / 2 + off : ref === 'right' ? w / 2 + off : off; }
+
+        function absZ(ref, off, L) { return ref === 'start' ? off : ref === 'middle' ? L / 2 + off : L + off; }
+
+        function getArchShape(w, h) { const R = (w * w + 4 * h * h) / (8 * h); const d = h - R; const shape = new THREE.Shape();
+            shape.moveTo(-w / 2, 0); const sa = Math.atan2(0 - d, -w / 2); const ea = Math.atan2(0 - d, w / 2);
+            shape.absarc(0, d, R, sa, ea, h <= w / 2 ? false : true);
+            shape.lineTo(-w / 2, 0); return shape; }
+
+        function getArcLength(w, h) { const R = (w * w + 4 * h * h) / (8 * h); const d = h - R; const sa = Math.atan2(0 - d, -w /
+                2); const ea = Math.atan2(0 - d, w / 2); let th = Math.abs(ea - sa); if ((h > w / 2 && th < Math.PI) || (h <= w /
+                2 && th > Math.PI)) th = 2 * Math.PI - th; return R * th; }
+
+        function getArchArea(w, h) { const R = (w * w + 4 * h * h) / (8 * h); const d = h - R; const sa = Math.atan2(0 - d, -w /
+                2); const ea = Math.atan2(0 - d, w / 2); let th = Math.abs(ea - sa); if ((h > w / 2 && th < Math.PI) || (h <= w /
+                2 && th > Math.PI)) th = 2 * Math.PI - th; const sec = (R * R * th) / 2; const tri = (w / 2) * Math.abs(d); if (
+                h >= R) return Math.PI * R * R - (sec - tri); return sec - tri; }
+
+        function buildAll() {
+            modelGroup.clear();
+            const dims = getDimensions();
+            const { type, w, L, spacing, nArches } = dims;
+            if (type === 'arch') { const h = dims.h; const g = new THREE.ExtrudeGeometry(getArchShape(w, h), { steps: 1,
+                    depth: L, bevelEnabled: false });
+                modelGroup.add(new THREE.Mesh(g, foilMat)); const fg = new THREE.Group(); const R = (w * w + 4 * h * h) / (
+                    8 * h); const d = h - R; const sa = Math.atan2(0 - d, -w / 2); const ea = Math.atan2(0 - d, w / 2); let
+                    ta = Math.abs(ea - sa); if ((h > w / 2 && ta < Math.PI) || (h <= w / 2 && ta > Math.PI)) ta = 2 * Math
+                    .PI - ta; const dir = h > w / 2 ? -1 : 1; const pts = []; for (let i = 0; i <= 80; i++) { const ang = sa +
+                        dir * ta * (i / 80);
+                    pts.push(new THREE.Vector3(Math.cos(ang) * R, Math.sin(ang) * R + d, 0)); } for (let i = 0; i < nArches;
+                    i++) { const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p.x, p.y, i * spacing)));
+                    fg.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.025, 8, false), frameMat)); } const bG = new THREE
+                    .CylinderGeometry(0.025, 0.025, L, 8); const bl = new THREE.Mesh(bG, frameMatDark);
+                bl.rotation.x = Math.PI / 2;
+                bl.position.set(-w / 2, 0.01, L / 2);
+                fg.add(bl); const br = bl.clone();
+                br.position.set(w / 2, 0.01, L / 2);
+                fg.add(br);
+                modelGroup.add(fg); } else if (type === 'asymmetric') { const { h1, h2 } = dims; const shape = new THREE.Shape();
+                shape.moveTo(-w / 2, 0);
+                shape.lineTo(w / 2, 0);
+                shape.lineTo(w / 2, h2);
+                shape.lineTo(-w / 2, h1);
+                shape.closePath();
+                modelGroup.add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { steps: 1, depth: L, bevelEnabled: false }),
+                    foilMat)); const fg = new THREE.Group(); for (let i = 0; i < nArches; i++) { const z = i * spacing; const
+                        pts = [new THREE.Vector3(-w / 2, 0, z), new THREE.Vector3(w / 2, 0, z), new THREE.Vector3(w / 2, h2,
+                            z), new THREE.Vector3(-w / 2, h1, z), new THREE.Vector3(-w / 2, 0, z)];
+                    fg.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.025, 8, false),
+                        frameMat)); }
+                modelGroup.add(fg); } else if (type === 'gable') { const { hWall, hRoof } = dims; const shape = new THREE.Shape();
+                shape.moveTo(-w / 2, 0);
+                shape.lineTo(w / 2, 0);
+                shape.lineTo(w / 2, hWall);
+                shape.lineTo(0, hWall + hRoof);
+                shape.lineTo(-w / 2, hWall);
+                shape.closePath();
+                modelGroup.add(new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { steps: 1, depth: L, bevelEnabled: false }),
+                    foilMat)); const fg = new THREE.Group(); for (let i = 0; i < nArches; i++) { const z = i * spacing; const
+                        pts = [new THREE.Vector3(-w / 2, 0, z), new THREE.Vector3(w / 2, 0, z), new THREE.Vector3(w / 2, hWall,
+                            z), new THREE.Vector3(0, hWall + hRoof, z), new THREE.Vector3(-w / 2, hWall, z), new THREE.Vector3(-
+                            w / 2, 0, z)];
+                    fg.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.025, 8, false),
+                        frameMat)); }
+                modelGroup.add(fg); } [...clickElements, ...autoElements].forEach(e => { const mat = e.type === 'pipe' ?
+                    pipeMat : lathMat; const dim = e.lathDim ? getLathGeom(e.lathDim) : { w: 0.03, h: 0.05 }; if (e.orient ===
+                    'horizontal') { const len = Math.abs(e.zend - e.zstart); const zC = (e.zstart + e.zend) / 2; if (e.type ===
+                        'pipe') { const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, len, 8), mat);
+                    cyl.rotation.x = Math.PI / 2;
+                    cyl.position.set(e.x, e.y, zC);
+                    cyl.castShadow = true;
+                    modelGroup.add(cyl); } else { const box = new THREE.Mesh(new THREE.BoxGeometry(dim.w, dim.h, len), mat);
+                    box.position.set(e.x, e.y, zC);
+                    box.castShadow = true;
+                    modelGroup.add(box); } } else { const len = Math.abs(e.yend - e.ystart); const yC = (e.ystart + e.yend) /
+                    2; if (e.type === 'pipe') { const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, len, 8),
+                        mat);
+                    cyl.position.set(e.x, yC, e.z);
+                    cyl.castShadow = true;
+                    modelGroup.add(cyl); } else { const box = new THREE.Mesh(new THREE.BoxGeometry(dim.w, len, dim.h), mat);
+                    box.position.set(e.x, yC, e.z);
+                    box.castShadow = true;
+                    modelGroup.add(box); } } });
+            doorFrames.forEach(d => { const mat = d.mat === 'pipe' ? pipeMat : lathMat; const grp = new THREE.Group(); const
+                    barR = 0.02; const lv = new THREE.Mesh(new THREE.CylinderGeometry(barR, barR, 1, 8), mat);
+                lv.scale.set(1, d.h, 1);
+                lv.position.set(d.x - d.w / 2, d.h / 2, d.z);
+                grp.add(lv); const rv = lv.clone();
+                rv.position.set(d.x + d.w / 2, d.h / 2, d.z);
+                grp.add(rv); const th = new THREE.Mesh(new THREE.CylinderGeometry(barR, barR, d.w, 8), mat);
+                th.rotation.z = Math.PI / 2;
+                th.position.set(d.x, d.h, d.z);
+                grp.add(th);
+                modelGroup.add(grp); });
+            tSupports.forEach(t => { const mat = t.mat === 'pipe' ? pipeMat : lathMat; const grp = new THREE.Group(); const p =
+                    new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, t.height, 8), mat);
+                p.position.set(t.x, t.height / 2, t.z);
+                p.castShadow = true;
+                grp.add(p); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, t.width, 8), mat);
+                c.rotation.z = Math.PI / 2;
+                c.position.set(t.x, t.height, t.z);
+                c.castShadow = true;
+                grp.add(c);
+                modelGroup.add(grp); });
+            arcWindows.forEach(aw => { const grp = new THREE.Group(); const xSign = aw.side === 'left' ? -1 : 1; const h = dims
+                    .h || dims.h1 || (dims.hWall + dims.hRoof) || 2; const R = (w * w + 4 * h * h) / (8 * h); const dArc = h -
+                    R; const y1 = aw.y1,
+                    y2 = aw.y2; const sa = Math.atan2(y1 - dArc, -Math.sqrt(Math.max(0, R * R - (y1 - dArc) ** 2))); const ea =
+                    Math.atan2(y2 - dArc, -Math.sqrt(Math.max(0, R * R - (y2 - dArc) ** 2))); const curve = new THREE
+                    .EllipseCurve(0, dArc, R, R, sa, ea, false, 0); const pts = curve.getPoints(24); const winPipeR = aw
+                    .pipeR || 0.020; const zStart = aw.zstart; const zEnd = aw.zstart + aw.zlen; const bottomArcPts = pts.map(
+                    p => new THREE.Vector3(xSign * p.x, p.y, zStart)); const bottomCurve = new THREE.CatmullRomCurve3(
+                    bottomArcPts);
+                grp.add(new THREE.Mesh(new THREE.TubeGeometry(bottomCurve, 24, winPipeR, 8, false), pipeMat)); const firstPt =
+                    bottomArcPts[0]; const lastPt = bottomArcPts[bottomArcPts.length - 1]; const len = Math.abs(zEnd - zStart);
+                [firstPt, lastPt].forEach(p => { const rail = new THREE.Mesh(new THREE.CylinderGeometry(winPipeR * 0.7,
+                        winPipeR * 0.7, len, 8), frameMatDark);
+                    rail.rotation.x = Math.PI / 2;
+                    rail.position.set(p.x, p.y, (zStart + zEnd) / 2);
+                    grp.add(rail); }); const panelGrp = new THREE.Group(); const topOffset = zEnd - zStart; const panelZpos =
+                    zStart + (windowOpenAngle / 90) * topOffset; const topArcPts = pts.map(p => new THREE.Vector3(xSign * p.x,
+                        p.y, panelZpos)); const topCurve = new THREE.CatmullRomCurve3(topArcPts);
+                panelGrp.add(new THREE.Mesh(new THREE.TubeGeometry(topCurve, 24, winPipeR, 8, false), pipeMat)); if (
+                    windowOpenAngle < 5) { const paneGeom = new THREE.BufferGeometry(); const verts = []; for (let i = 0; i <
+                        pts.length - 1; i++) { const p1 = new THREE.Vector3(xSign * pts[i].x, pts[i].y, zStart); const p2 =
+                        new THREE.Vector3(xSign * pts[i + 1].x, pts[i + 1].y, zStart); const p3 = new THREE.Vector3(xSign *
+                            pts[i + 1].x, pts[i + 1].y, zEnd); const p4 = new THREE.Vector3(xSign * pts[i].x, pts[i].y,
+                        zEnd);
+                    verts.push(...p1.toArray(), ...p2.toArray(), ...p3.toArray(), ...p1.toArray(), ...p3.toArray(), ...p4
+                        .toArray()); }
+                    paneGeom.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+                    paneGeom.computeVertexNormals();
+                    panelGrp.add(new THREE.Mesh(paneGeom, windowPaneMatClosed)); } else { const openFrac = 1 - windowOpenAngle /
+                        90; const panelPts = pts.map(p => ({ x: xSign * p.x, y: p.y })); const paneGeom = new THREE
+                        .BufferGeometry(); const verts = []; for (let i = 0; i < panelPts.length - 1; i++) { const zEnd2 =
+                            zStart + (zEnd - zStart) * openFrac; const p1 = new THREE.Vector3(panelPts[i].x, panelPts[i].y,
+                            zStart); const p2 = new THREE.Vector3(panelPts[i + 1].x, panelPts[i + 1].y, zStart); const p3 =
+                            new THREE.Vector3(panelPts[i + 1].x, panelPts[i + 1].y, zEnd2); const p4 = new THREE.Vector3(
+                                panelPts[i].x, panelPts[i].y, zEnd2);
+                    verts.push(...p1.toArray(), ...p2.toArray(), ...p3.toArray(), ...p1.toArray(), ...p3.toArray(), ...p4
+                        .toArray()); }
+                    paneGeom.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+                    paneGeom.computeVertexNormals();
+                    panelGrp.add(new THREE.Mesh(paneGeom, windowPaneMatOpen)); }
+                grp.add(panelGrp);
+                modelGroup.add(grp); });
+            laths.forEach(l => { const mat = l.mat === 'wood' ? woodMat : pvcMat2; const dim = getLathGeom(l.lathDim || '3x5'); if (
+                    l.orient === 'horizontal') { const len = Math.abs(l.zend - l.zstart); const zC = (l.zstart + l.zend) / 2;
+                    const box = new THREE.Mesh(new THREE.BoxGeometry(dim.w, dim.h, len), mat);
+                box.position.set(l.x, l.y, zC);
+                box.castShadow = true;
+                modelGroup.add(box); } else { const len = Math.abs(l.y2 - l.y1); const yC = (l.y1 + l.y2) / 2; const box =
+                    new THREE.Mesh(new THREE.BoxGeometry(dim.w, len, dim.h), mat);
+                box.position.set(l.x, yC, l.z);
+                box.castShadow = true;
+                modelGroup.add(box); } });
+            plants.forEach(p => { const grp = new THREE.Group(); const stalkH = p.height * 0.7;
+                grp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, stalkH, 8), new THREE.MeshStandardMaterial({
+                    color: '#2d5a27' }))); const lc = p.type === 'tomato' ? '#d32f2f' : p.type === 'pepper' ? '#f57c00' :
+                    '#388e3c'; const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.15, 8, 6), new THREE
+                    .MeshStandardMaterial({ color: lc }));
+                leaf.position.y = stalkH + 0.1;
+                grp.add(leaf); if (p.mode === 'bottle') grp.add(new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.1, 0.1),
+                    new THREE.MeshStandardMaterial({ color: '#8d6e63' })));
+                grp.position.set(p.x, p.mode === 'ground' ? 0.05 : p.hangY || 0.05, p.z);
+                modelGroup.add(grp); });
+            barrels.forEach(b => { if (b.size === 1000) { const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1),
+                        barrelMat);
+                box.position.set(b.x, 0.5, b.z);
+                box.castShadow = true;
+                modelGroup.add(box); } else { const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1, 16),
+                        barrelMat);
+                cyl.position.set(b.x, 0.5, b.z);
+                cyl.castShadow = true;
+                modelGroup.add(cyl); } });
+            hoses.forEach(h => { const len = Math.abs(h.zend - h.zstart),
+                    zC = (h.zstart + h.zend) / 2; const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, len, 8),
+                    hoseMat);
+                cyl.rotation.x = Math.PI / 2;
+                cyl.position.set(h.x, h.y, zC);
+                modelGroup.add(cyl); });
+            connectors.forEach(c => { const conn = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), new THREE
+                    .MeshStandardMaterial({ color: '#ffaa00', roughness: 0.2, metalness: 0.8 }));
+                conn.position.set(c.x, c.y, c.z);
+                modelGroup.add(conn); });
+            elecWires.forEach(ew => { const len = Math.abs(ew.zend - ew.zstart),
+                    zC = (ew.zstart + ew.zend) / 2,
+                    off = 0.02;
+                [ew.color1, ew.color2].forEach((color, idx) => { const mat = new THREE.MeshStandardMaterial({ color,
+                        roughness: 0.3, metalness: 0.9, emissive: color, emissiveIntensity: 0.2 }); const cyl =
+                        new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, len, 6), mat);
+                    cyl.rotation.x = Math.PI / 2;
+                    cyl.position.set(ew.x + (idx === 0 ? -off : off), ew.y, zC);
+                    modelGroup.add(cyl); }); });
+            const ex = scene.getObjectByName('originMarker'); if (ex) scene.remove(ex); const mg = new THREE.Group();
+            mg.name = 'originMarker'; const o = new THREE.Vector3(0, 0.02, 0);
+            mg.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), o, 0.8, 0xff4444, 0.1, 0.06));
+            mg.add(new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), o, 0.8, 0x44ff44, 0.1, 0.06));
+            mg.add(new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), o, 0.8, 0x4488ff, 0.1, 0.06));
+            scene.add(mg);
+        }
+
+        function getDimensions() { const t = $('typeSelect').value; const w = parseFloat($('widthInput').value) || 3.2; const L =
+                computeLength(); const sp = parseFloat($('spacingInput').value) || 1; const n = parseInt($('numArchesInput')
+                .value) || 2; if (t === 'arch') return { type: t, w, L, h: parseFloat($('heightArch').value) || 2.1, spacing: sp,
+                nArches: n }; if (t === 'asymmetric') return { type: t, w, L, h1: parseFloat($('heightAsymHigh').value) || 2.1,
+                h2: parseFloat($('heightAsymLow').value) || 1.5, spacing: sp, nArches: n }; return { type: t, w, L,
+            hWall: parseFloat($('heightGableWall').value) || 1.6, hRoof: parseFloat($('heightGableRoof').value) || 0.8,
+                spacing: sp, nArches: n }; }
+
+        function calcSurfaceArea() { const d = getDimensions(); let area = 0,
+                arc = 0; if (d.type === 'arch') { arc = getArcLength(d.w, d.h);
+                area = arc * d.L + 2 * getArchArea(d.w, d.h); } else if (d.type === 'asymmetric') { const roof = Math.sqrt(d.w * d
+                    .w + (d.h1 - d.h2) ** 2);
+                arc = roof;
+                area = roof * d.L + d.h1 * d.L + d.h2 * d.L + d.w * (d.h1 + d.h2); } else { const slope = Math.sqrt((d.w / 2) **
+                    2 + d.hRoof ** 2);
+                arc = slope;
+                area = 2 * slope * d.L + 2 * d.hWall * d.L + d.w * d.hWall + d.w * d.hRoof; } return { area, arc }; }
+
+        function getMaterialSummary() { const allEl = [...clickElements, ...autoElements]; let pvcPipes = allEl.filter(e => e
+                .type === 'pipe').length,
+                lathsCount = allEl.filter(e => e.type === 'lath').length;
+            doorFrames.forEach(d => { if (d.mat === 'pipe') pvcPipes++;
+                else lathsCount++; });
+            tSupports.forEach(t => { if (t.mat === 'pipe') pvcPipes++;
+                else lathsCount++; });
+            laths.forEach(l => { if (l.mat === 'pvc') pvcPipes++;
+                else lathsCount++; }); const surface = calcSurfaceArea(); const foilNeeded = Math.ceil(surface.area * 1.15); return {
+                pvcPipes, lathsCount, doors: doorFrames.length, tSupports: tSupports.length, windows: arcWindows.length,
+                hoses: hoses.length, connectors: connectors.length, elecWires: elecWires.length, barrels: barrels.length,
+                plants: plants.length, surfaceArea: surface.area.toFixed(1), foilNeeded, arcLength: surface.arc.toFixed(2) }; }
+
+        // Statički proračun
+        $('calcBtn').addEventListener('click', () => { const dims = getDimensions(); const w = dims.w,
+                L = dims.L; const h = dims.h || dims.h1 || (dims.hWall + (dims.hRoof || 0)) || 2; const spacing = dims.spacing;
+            const pvcDiamMm = parseInt($('pvcDiam').value); const wallMm = pvcDiamMm === 25 ? 1.5 : pvcDiamMm === 32 ? 2.0 :
+                pvcDiamMm === 40 ? 2.5 : pvcDiamMm === 50 ? 3.0 : 3.5; const OD = pvcDiamMm / 1000; const ID = (pvcDiamMm - 2 *
+                    wallMm) / 1000; const I = Math.PI * (OD ** 4 - ID ** 4) / 64; const E = 2.8e9; const arcLen = getArcLength(w,
+                    h); const EI = E * I; const snowLoad = parseFloat($('snowLoad').value); const windSpeedKmh = parseFloat($(
+                    'calcWindSpeed').value); const windSpeedMs = windSpeedKmh / 3.6; const foilWeightGm2 = parseInt($(
+                    'foilWeight').value); const rhoAir = 1.225; const qWind = 0.5 * rhoAir * windSpeedMs ** 2; const Cd = 0.8;
+            const windPressure = qWind * Cd; const tributaryWidth = spacing; const snowN = snowLoad * 9.81 * w *
+            tributaryWidth; const windN = windPressure * w * tributaryWidth; const foilN = (foilWeightGm2 / 1000) * 9.81 *
+                arcLen * tributaryWidth; const totalLoad = snowN + windN + foilN; const q_per_m = totalLoad / arcLen; const
+                M_max = q_per_m * arcLen ** 2 / 8; const sigma = M_max * (OD / 2) / I; const pvcYield = 40e6; const
+                safetyFactor = pvcYield / sigma; const Pcr = Math.PI ** 2 * EI / arcLen ** 2; const bucklingRatio = Pcr / (
+                    totalLoad / 2); const foilStrengthN_m = foilWeightGm2 / 1000 * 1000 * 9.81 * 0.3; const maxSpacing = Math
+                .sqrt(8 * foilStrengthN_m / qWind) * 0.5; const foilOk = spacing <= maxSpacing; const grid = $(
+                'calcResultGrid'); const verdict = $('calcVerdict');
+            $('calcResults').style.display = 'block'; const sf = safetyFactor.toFixed(2); const sfClass = safetyFactor >= 3 ?
+                'status-ok' : safetyFactor >= 1.5 ? 'status-warn' : 'status-danger'; const sfText = safetyFactor >= 3 ?
+                '✅ Sigurno' : safetyFactor >= 1.5 ? '⚠️ Granično' : '❌ Opasno';
+            grid.innerHTML = `
+                <div class="calc-item"><div class="val">${(sigma/1e6).toFixed(1)} MPa</div><div class="lbl">Max napon u PVC</div></div>
+                <div class="calc-item"><div class="val ${sfClass}">${sf}</div><div class="lbl">Faktor sigurnosti</div></div>
+                <div class="calc-item"><div class="val">${(Pcr/1000).toFixed(1)} kN</div><div class="lbl">Kritično izvijanje</div></div>
+                <div class="calc-item"><div class="val">${bucklingRatio.toFixed(1)}×</div><div class="lbl">Rezerva izvijanja</div></div>
+                <div class="calc-item"><div class="val">${(M_max).toFixed(0)} Nm</div><div class="lbl">Max moment savijanja</div></div>
+                <div class="calc-item"><div class="val ${foilOk?'status-ok':'status-danger'}">${maxSpacing.toFixed(2)}m</div><div class="lbl">Max dozvoljeni razmak</div></div>`;
+            let verdictHtml =
+                `<strong class="${sfClass}">${sfText} (SF = ${sf})</strong><br>PVC ∅${pvcDiamMm}mm, duljina luka: ${arcLen.toFixed(2)}m, EI = ${(EI).toExponential(2)} Nm²<br>Ukupno opterećenje po luku: ${totalLoad.toFixed(0)} N (snijeg: ${snowN.toFixed(0)} N, vjetar: ${windN.toFixed(0)} N, najlon: ${foilN.toFixed(0)} N)<br>`;
+            verdictHtml += foilOk ?
+                `<span class="status-ok">✅ Razmak lukova (${spacing}m) ≤ max (${maxSpacing.toFixed(2)}m) – najlon neće pucati</span>` :
+                `<span class="status-danger">❌ Razmak lukova (${spacing}m) PREVELIK! Max = ${maxSpacing.toFixed(2)}m – rizik kidanja najlona!</span>`;
+            if (safetyFactor < 1.5) verdictHtml +=
+                `<br><span class="status-danger">❌ Konstrukcija NIJE dovolno čvrsta! Koristite veći ∅ cijevi ili smanjite razmak!</span>`;
+            else if (safetyFactor < 3) verdictHtml +=
+                `<br><span class="status-warn">⚠️ Konstrukcija na granici. Preporučuje se ojačati ili smanjiti razmak.</span>`;
+            else verdictHtml +=
+                `<br><span class="status-ok">✅ Konstrukcija je čvrsta i sigurna za definirane uvjete.</span>`;
+            verdict.innerHTML = verdictHtml; });
+
+        // Vjetar simulacija
+        $('windCalcBtn').addEventListener('click', () => { const dims = getDimensions(); const w = dims.w,
+                L = dims.L,
+                h = dims.h || dims.h1 || (dims.hWall + (dims.hRoof || 0)) || 2; const spacing = dims.spacing,
+                nArches = dims.nArches; const windKmh = parseFloat($('windSpeed').value); const windMs = windKmh / 3.6; const
+                windDir = $('windDir').value; const windZone = parseInt($('windZone').value); const rho = 1.225; const q = 0.5 *
+                rho * windMs ** 2; const Cd_front = 1.2,
+                Cd_side = 0.8,
+                Cd_diag = 1.0; const Cd = windDir === 'front' ? Cd_front : windDir === 'side' ? Cd_side : Cd_diag; const
+                exposureArea = windDir === 'front' ? (w * h) : windDir === 'side' ? (L * h) : (w * h + L * h) * 0.7; const
+                totalForce = q * Cd * exposureArea; const forcePerArch = totalForce / nArches; const zoneMaxSpeeds = [90, 130,
+                    160, 200]; const maxZoneSpeed = zoneMaxSpeeds[windZone - 1]; const pct = Math.min(100, (windKmh /
+                    maxZoneSpeed) * 100); const archForceUpdown = q * 0.5 * w * spacing; const anchorRequired =
+                archForceUpdown; const pvcD = parseInt($('pvcDiam').value) || 32; const wallMm = pvcD === 25 ? 1.5 : pvcD ===
+                32 ? 2.0 : pvcD === 40 ? 2.5 : pvcD === 50 ? 3.0 : 3.5; const OD = pvcD / 1000,
+                ID = (pvcD - 2 * wallMm) / 1000; const I2 = Math.PI * (OD ** 4 - ID ** 4) / 64; const EI2 = 2.8e9 * I2; const
+                arcLen2 = getArcLength(w, h); const Pcr2 = Math.PI ** 2 * EI2 / arcLen2 ** 2; const safetyWind = Pcr2 / (
+                    forcePerArch * 2); const safetyClass = safetyWind >= 3 ? 'status-ok' : safetyWind >= 1.5 ? 'status-warn' :
+                'status-danger'; const maxAllowedSpacing = Math.sqrt(8 * 300 / q); const foilRisk = spacing >
+            maxAllowedSpacing;
+            $('windResults').style.display = 'block';
+            $('windBars').innerHTML = `
+                <div><div style="display:flex;justify-content:space-between;font-size:0.41rem;margin-bottom:1px"><span>💨 Pritisak vjetra</span><span>${q.toFixed(0)} Pa</span></div><div class="wind-bar"><div class="wind-fill" style="width:${pct}%;background:${pct<50?'#4ade80':pct<80?'#fbbf24':'#f87171'}"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:0.41rem;margin-bottom:1px"><span>🏗 Sila po luku</span><span>${forcePerArch.toFixed(0)} N</span></div><div class="wind-bar"><div class="wind-fill" style="width:${Math.min(100,forcePerArch/50)}%;background:#60a5fa"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:0.41rem;margin-bottom:1px"><span>⚓ Sila izvlačenja temeljnika</span><span>${anchorRequired.toFixed(0)} N</span></div><div class="wind-bar"><div class="wind-fill" style="width:${Math.min(100,anchorRequired/30)}%;background:#fb923c"></div></div></div>`;
+            const w2 = $('windVerdict');
+            w2.innerHTML =
+                `<strong class="${safetyClass}">Vjetar ${windKmh} km/h – ${windKmh<=maxZoneSpeed?'✅ U okviru zone':'❌ Prekoračuje zonu!'}</strong><br>Zona ${windZone} (max ${maxZoneSpeed} km/h) | Smjer: ${windDir} | Sila: ${totalForce.toFixed(0)} N<br>Faktor sigurnosti konstrukcije: <span class="${safetyClass}">${safetyWind.toFixed(2)}</span><br>${safetyWind<1.5?'<span class="status-danger">❌ Konstrukcija može PASTI! Ojačati temelje i povećati ∅ cijevi.</span>':safetyWind<3?'<span class="status-warn">⚠️ Graničan slučaj – preporučuje se ojačanje.</span>':'<span class="status-ok">✅ Konstrukcija je stabilna za ovaj vjetar.</span>'}`;
+            $('windSpacer').innerHTML = foilRisk ?
+                `<span class="status-danger">❌ Razmak lukova ${spacing}m prevelik za vjetar ${windKmh} km/h! Max dozvoljeno: ${maxAllowedSpacing.toFixed(2)}m. Najlon može PUKNUTI!</span>` :
+                `<span class="status-ok">✅ Razmak lukova ${spacing}m je bezbijedan za vjetar ${windKmh} km/h. Najlon neće pucati.</span>`;
+        });
+
+        function updateFoundationInfo() { const type = $('foundationType').value; const depth = parseInt($('foundDepth').value) ||
+                50; const soil = $('soilType').value; const soilFactor = { soft: 0.5, medium: 1.0, hard: 1.6, rock: 2.5 }; const
+                typeFactor = { buried: 0.8, driven: 1.0, sleeved: 1.4, concrete: 2.2 }; const baseCapacity = 500; const
+                pulloutCapacity = baseCapacity * soilFactor[soil] * typeFactor[type] * (depth / 50); const descriptions = {
+                    buried: `PVC cijev se direktno zakopava u tlo na dubinu ${depth}cm. Ekonomično, pogodno za manje plastenike.`,
+                    driven: `PVC cijev se zabija u tlo kao šipka. Bolja nosivost od zakopavanja.`,
+                    sleeved: `Armirani pristup: čelične šipke se postavljaju u tlo, PVC cijevi se navlače na šipke.`,
+                    concrete: `Najsoljedniji temelj: PVC cijev se fiksira u betonsku bazu.` };
+            $('foundationDetails').innerHTML =
+                `<p style="font-size:0.42rem;color:#9ca3af;line-height:1.5">${descriptions[type]}</p>`; const cls =
+                pulloutCapacity > 1000 ? 'status-ok' : pulloutCapacity > 500 ? 'status-warn' : 'status-danger';
+            $('foundationResult').innerHTML = `
+                <div style="font-size:0.48rem;font-weight:700;margin-bottom:4px">📊 Procjena nosivosti temeljenja:</div>
+                <div class="calc-result"><div class="calc-item"><div class="val ${cls}">${pulloutCapacity.toFixed(0)} N</div><div class="lbl">Kapac. izvlačenja</div></div><div class="calc-item"><div class="val">${depth} cm</div><div class="lbl">Dubina ugradnje</div></div></div>
+                <div style="margin-top:4px;font-size:0.42rem;color:${pulloutCapacity>1000?'#4ade80':pulloutCapacity>500?'#fbbf24':'#f87171'}">${pulloutCapacity > 1000 ? '✅ Odlična nosivost' : pulloutCapacity > 500 ? '⚠️ Srednja nosivost' : '❌ Slaba nosivost!'}</div>`; }
+        $('foundationType').addEventListener('change', updateFoundationInfo);
+        $('foundDepth').addEventListener('input', updateFoundationInfo);
+        $('soilType').addEventListener('change', updateFoundationInfo);
+
+        function updateTroskovnik() { const m = getMaterialSummary(); const dims = getDimensions(); const rows = [{ naziv: 'PVC cijevi (lukovi)',
+                jed: 'kom', kol: dims.nArches, cena: 3.5 }, { naziv: 'PVC cijevi (dodatne)', jed: 'kom', kol: m.pvcPipes,
+                cena: 2.5 }, { naziv: 'Drvene letve', jed: 'kom', kol: m.lathsCount, cena: 2.0 }, { naziv: 'Vrata',
+            jed: 'kom', kol: m.doors, cena: 25.0 }, { naziv: 'T-nosači', jed: 'kom', kol: m.tSupports, cena: 8.0 }, { naziv: 'Bočni prozori (PVC)',
+                jed: 'kom', kol: m.windows, cena: 18.0 }, { naziv: 'Crijeva', jed: 'm', kol: m.hoses * 6, cena: 1.2 }, { naziv: 'Spojnice',
+                jed: 'kom', kol: m.connectors, cena: 2.5 }, { naziv: 'Elektro vodovi', jed: 'm', kol: m.elecWires * 6,
+                cena: 0.8 }, { naziv: 'Bačve', jed: 'kom', kol: m.barrels, cena: 45.0 }, { naziv: 'Najlon (polietilen)',
+                jed: 'm²', kol: m.foilNeeded, cena: 1.5 }]; let html =
+                `<table class="troskovnik-table"><tr><th>Materijal</th><th>Jed.</th><th>Kol.</th><th>Cena/jed</th><th>Iznos (€)</th></tr>`;
+            let total = 0;
+            rows.forEach(r => { const iznos = (r.kol * r.cena).toFixed(2);
+                total += parseFloat(iznos);
+                html +=
+                    `<tr><td>${r.naziv}</td><td>${r.jed}</td><td>${r.kol}</td><td><input type="number" class="cena-input" value="${r.cena}" step="0.1" data-kol="${r.kol}"></td><td class="iznos-cell">${iznos}</td></tr>`; });
+            html +=
+                `<tr style="font-weight:700;background:#1e2a3a"><td colspan="4">UKUPNO</td><td id="totalCost">${total.toFixed(2)}</td></tr></table>`;
+            html +=
+                `<p style="font-size:0.42rem;color:#6b7a99;margin-top:3px">Površina: ${m.surfaceArea} m² | Luk: ${m.arcLength} m | Najlon: ~${m.foilNeeded} m²</p>`;
+            $('troskovnikContent').innerHTML = html;
+            document.querySelectorAll('.cena-input').forEach(inp => { inp.addEventListener('input', () => { const cena =
+                        parseFloat(inp.value) || 0,
+                    kol = parseFloat(inp.dataset.kol) || 0; const iznosCell = inp.closest('tr').querySelector(
+                        '.iznos-cell'); if (iznosCell) iznosCell.textContent = (cena * kol).toFixed(2); let tot = 0;
+                    document.querySelectorAll('.iznos-cell').forEach(c => tot += parseFloat(c.textContent) ||
+                        0); const tc = $('totalCost'); if (tc) tc.textContent = tot.toFixed(2); }); }); }
+
+        function updateAll() { buildAll(); const dims = getDimensions(); const maxDim = Math.max(dims.w, dims.L, (dims.h || dims
+                .h1 || (dims.hWall + dims.hRoof) || 2));
+            controls.target.set(0, maxDim * 0.4, dims.L / 2);
+            camera.position.set(maxDim * 1.5, maxDim * 0.9, -2);
+            camera.lookAt(0, maxDim * 0.35, dims.L / 2);
+            controls.update();
+            $('lengthDisplay').value = dims.L.toFixed(2);
+            renderLists(); if (show2D.checked) draw2D(); if (currentLayer === 'troskovnik') updateTroskovnik(); if (
+                currentLayer === 'prozori') updateWindowStatusInfo(); }
+
+        function draw2D() { const W = canvas2d.width,
+                H = canvas2d.height; if (W < 10 || H < 10) return;
+            ctx2d.clearRect(0, 0, W, H);
+            ctx2d.fillStyle = '#0b0f18';
+            ctx2d.fillRect(0, 0, W, H); const bounds = getBounds(); const { w, L } = bounds; const margin = 40; const scale = Math
+                .min((W - 2 * margin) / w, (H - 2 * margin) / L); const offX = (W - w * scale) / 2,
+                offZ = (H - L * scale) / 2;
+
+            function toX(x) { return offX + (x + w / 2) * scale; }
+
+            function toZ(z) { return offZ + z * scale; }
+            ctx2d.strokeStyle = '#4ade80';
+            ctx2d.lineWidth = 2;
+            ctx2d.strokeRect(toX(-w / 2), toZ(0), w * scale, L * scale);
+            ctx2d.fillStyle = '#fff';
+            ctx2d.font = '10px monospace';
+            ctx2d.textAlign = 'center';
+            ctx2d.fillText(`${w.toFixed(1)}m`, toX(0), toZ(0) - 8);
+            ctx2d.fillText(`${L.toFixed(1)}m`, toX(-w / 2) - 20, toZ(L / 2));
+            [...clickElements, ...autoElements, ...laths].forEach(e => { if (e.orient === 'horizontal') { ctx2d.fillStyle = e
+                        .type === 'pipe' || e.mat === 'pvc' ? '#d0d0d0' : '#8B5A2B'; const zs = Math.min(e.zstart, e.zend),
+                        ze = Math.max(e.zstart, e.zend);
+                ctx2d.fillRect(toX(e.x) - 2, toZ(zs), 4, (ze - zs) * scale); } });
+            doorFrames.forEach(d => { ctx2d.strokeStyle = '#fbbf24';
+                ctx2d.lineWidth = 2;
+                ctx2d.strokeRect(toX(d.x - d.w / 2), toZ(d.z) - 3, d.w * scale, 6); });
+            arcWindows.forEach(aw => { ctx2d.strokeStyle = windowOpenAngle > 0 ? '#4ade80' : '#60a5fa';
+                ctx2d.lineWidth = 3;
+                ctx2d.strokeRect(toX(aw.side === 'left' ? -w / 2 : -w / 2 + w * 0.9), toZ(aw.zstart), w * 0.05 * scale, aw
+                    .zlen * scale); });
+            hoses.forEach(h => { ctx2d.strokeStyle = '#111';
+                ctx2d.lineWidth = 2;
+                ctx2d.beginPath();
+                ctx2d.moveTo(toX(h.x), toZ(h.zstart));
+                ctx2d.lineTo(toX(h.x), toZ(h.zend));
+                ctx2d.stroke(); });
+            ctx2d.setLineDash([]); }
+
+        function renderLists() { const lists = [{ el: $('clickList'), arr: clickElements, fmt: e =>
+                    `🖱 ${e.type} ${e.orient} X:${e.x.toFixed(1)}` }, { el: $('autoList'), arr: autoElements, fmt: e =>
+                    `🔢 ${e.type} ${e.orient} X:${e.x.toFixed(1)}` }, { el: $('doorList'), arr: doorFrames, fmt: d =>
+                    `🚪 ${d.w}×${d.h}m` }, { el: $('tList'), arr: tSupports, fmt: t => `🦾 T H:${t.height}m` }, { el: $(
+                    'arcWinList'), arr: arcWindows, fmt: aw =>
+                    `🪟 ${aw.side==='left'?'L':'D'} Z:${aw.zstart.toFixed(1)}+${aw.zlen} Y:${aw.y1}-${aw.y2} ${windowOpenAngle>0?'<span class=\'win-open-badge\'>OTVORENO</span>':'<span class=\'win-closed-badge\'>ZAT.</span>'}` },
+                { el: $('lathList'), arr: laths, fmt: l => `🪵 ${l.orient}` }, { el: $('plantList'), arr: plants, fmt: p =>
+                    `🌱 ${p.type}` }, { el: $('barrelList'), arr: barrels, fmt: b => `🛢 ${b.size}L` }, { el: $('hoseList'),
+                    arr: hoses, fmt: () => '💧' }, { el: $('connList'), arr: connectors, fmt: () => '🔌' }, { el: $('elecList'),
+                    arr: elecWires, fmt: () => '⚡' }];
+            lists.forEach(({ el, arr, fmt }) => { el.innerHTML = arr.map((e, i) =>
+                    `<div class="custom-element-item"><span>${fmt(e)}</span><button data-idx="${i}" data-list="${el.id.replace('List','')}">✕</button></div>`
+                    ).join(''); }); }
+        const allLists = { click: clickElements, auto: autoElements, door: doorFrames, t: tSupports, arcwin: arcWindows,
+            lath: laths, plant: plants, barrel: barrels, hose: hoses, conn: connectors, elec: elecWires };
+        document.addEventListener('click', e => { if (e.target.dataset.list && e.target.dataset.idx !== undefined) { const list =
+                    allLists[e.target.dataset.list]; if (list) { list.splice(parseInt(e.target.dataset.idx), 1);
+                    updateAll(); } } });
+
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        renderer3d.domElement.addEventListener('click', (event) => { const rect = renderer3d.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera); const intersects = raycaster.intersectObjects(modelGroup.children, true); if (
+                intersects.length > 0) { const point = intersects[0].point; const bounds = getBounds(); const cx = Math.max(-
+                    bounds.w / 2, Math.min(bounds.w / 2, point.x)); const cy = Math.max(0, Math.min(bounds.maxH, point.y));
+                const cz = Math.max(0, Math.min(bounds.L, point.z));
+                lastClickPoint = { x: cx, y: cy, z: cz };
+                $('clickX').value = cx.toFixed(2);
+                $('clickY').value = cy.toFixed(2);
+                $('clickZ').value = cz.toFixed(2);
+                $('clickZstart').value = Math.max(0, cz - 1).toFixed(1);
+                $('clickZend').value = Math.min(bounds.L, cz + 1).toFixed(1);
+                $('winX').value = Math.abs(cx).toFixed(2);
+                coordsHud.textContent = `📍 X:${cx.toFixed(2)} Y:${cy.toFixed(2)} Z:${cz.toFixed(2)}`; } });
+
+        $('addClickBtn').addEventListener('click', () => { const x = parseFloat($('clickX').value) || lastClickPoint.x,
+                y = parseFloat($('clickY').value) || lastClickPoint.y; const orient = $('clickOrient').value,
+                type = $('clickType').value,
+                lathDim = $('clickLathDim').value; if (orient === 'horizontal') { const zs = parseFloat($('clickZstart')
+                    .value) || 0,
+                    ze = parseFloat($('clickZend').value) || 2;
+                clickElements.push({ x, y, zstart: zs, zend: ze, orient, type, lathDim, ystart: y, yend: y, z: (zs + ze) /
+                        2 }); } else { const ys = parseFloat($('clickYstart').value) || 0,
+                    ye = parseFloat($('clickYend').value) || 2,
+                    z = parseFloat($('clickZ').value) || 3;
+                clickElements.push({ x, y, z, ystart: ys, yend: ye, orient, type, lathDim, zstart: z, zend: z }); }
+            updateAll(); });
+        $('addAutoBtn').addEventListener('click', () => { const bounds = getBounds(),
+                x = absX($('autoXRef').value, parseFloat($('autoXOff').value) || 0, bounds.w); const orient = $('autoOrient')
+                .value,
+                type = $('autoType').value,
+                lathDim = $('autoLathDim').value; if (orient === 'horizontal') { const y = 1.5,
+                    zstart = absZ($('autoZRef').value, parseFloat($('autoZOff').value) || 0, bounds.L),
+                    len = parseFloat($('autoLen').value) || 3,
+                    zend = zstart + len;
+                autoElements.push({ x, y, zstart, zend, orient, type, lathDim, ystart: y, yend: y, z: (zstart + zend) /
+                        2 }); } else { const z = parseFloat($('autoZ').value) || 3,
+                    ys = parseFloat($('autoYstart').value) || 0,
+                    ye = parseFloat($('autoYend').value) || 2;
+                autoElements.push({ x, y: ys, z, ystart: ys, yend: ye, orient, type, lathDim, zstart: z, zend: z }); }
+            updateAll(); });
+        $('addDoorBtn').addEventListener('click', () => { const bounds = getBounds();
+            doorFrames.push({ w: parseFloat($('doorW').value) || 1, h: parseFloat($('doorH').value) || 2, x: absX($('doorXRef')
+                    .value, parseFloat($('doorXOff').value) || 0, bounds.w), z: parseFloat($('doorZ').value) || 0, mat: $(
+                    'doorMat').value });
+            updateAll(); });
+        $('addTBtn').addEventListener('click', () => { const bounds = getBounds();
+            tSupports.push({ x: absX($('tXRef').value, parseFloat($('tXOff').value) || 0, bounds.w), z: parseFloat($('tZ')
+                    .value) || 3, height: parseFloat($('tH').value) || 2, width: parseFloat($('tW').value) || 0.8, mat: $(
+                    'tMat').value });
+            updateAll(); });
+        $('addArcWinBtn').addEventListener('click', () => { const pipeR = parseFloat($('winPipeSize').value) || 0.020;
+            arcWindows.push({ x: parseFloat($('winX').value) || 1.6, side: $('winSide').value, zstart: parseFloat($(
+                    'winZstart').value) || 1.0, zlen: parseFloat($('winZlen').value) || 1.0, y1: parseFloat($('winY1')
+                    .value) || 0.5, y2: parseFloat($('winY2').value) || 1.5, pipeR });
+            updateAll();
+            updateWindowStatusInfo(); });
+        $('addLathBtn').addEventListener('click', () => { const orient = $('lathOrient').value,
+                mat = $('lathMatType').value,
+                dim = $('lathDim').value,
+                x = parseFloat($('lathX').value) || 0,
+                z = parseFloat($('lathZ').value) || 0; if (orient === 'horizontal') { const y = parseFloat($('lathY').value) ||
+                    1;
+                laths.push({ x, y, z, zstart: parseFloat($('lathZstart').value) || 0, zend: parseFloat($('lathZend').value) ||
+                        2, orient, mat, lathDim: dim, y1: y, y2: y }); } else { laths.push({ x, z, y: parseFloat($('lathY1')
+                        .value) || 0, zstart: z, zend: z, orient, mat, lathDim: dim, y1: parseFloat($('lathY1').value) || 0,
+                    y2: parseFloat($('lathY2').value) || 2 }); }
+            updateAll(); });
+        $('addPlantBtn').addEventListener('click', () => { plants.push({ type: $('plantType').value, height: parseFloat($(
+                    'plantHeight').value) || 1.2, x: parseFloat($('plantX').value) || 0, z: parseFloat($('plantZ').value) ||
+                3, mode: $('plantMode').value, mount: $('bottleMount').value, hangY: parseFloat($('hangTarget').value.split(
+                    ',')[1]) || 1.5 });
+            updateAll(); });
+        $('addBarrelBtn').addEventListener('click', () => { barrels.push({ size: parseInt($('barrelSize').value), x: parseFloat(
+                    $('barrelX').value) || 1, z: parseFloat($('barrelZ').value) || 0.5 });
+            updateAll(); });
+        $('addHoseBtn').addEventListener('click', () => { hoses.push({ x: parseFloat($('hoseX').value) || 0, y: parseFloat($(
+                    'hoseY').value) || 0.1, zstart: parseFloat($('hoseZstart').value) || 0, zend: parseFloat($('hoseZend')
+                    .value) || 6 });
+            updateAll(); });
+        $('addConnBtn').addEventListener('click', () => { connectors.push({ x: parseFloat($('connX').value) || 0, y: parseFloat(
+                    $('connY').value) || 0.5, z: parseFloat($('connZ').value) || 3 });
+            updateAll(); });
+        $('addElecBtn').addEventListener('click', () => { elecWires.push({ x: parseFloat($('elecX').value) || 0, y: parseFloat($(
+                    'elecY').value) || 2, zstart: parseFloat($('elecZstart').value) || 0, zend: parseFloat($('elecZend')
+                    .value) || 6, color1: $('wireColor1').value, color2: $('wireColor2').value });
+            updateAll(); });
+        $('plantMode').addEventListener('change', () => { $('bottleMountGroup').style.display = $('plantMode').value ===
+                'bottle' ? 'flex' : 'none'; });
+        $('bottleMount').addEventListener('change', () => { $('hangTargetGroup').style.display = $('bottleMount').value ===
+                'hang' ? 'flex' : 'none'; });
+        $('updateBtn').addEventListener('click', updateAll);
+        [$('widthInput'), $('numArchesInput'), $('spacingInput'), $('heightArch'), $('heightAsymHigh'), $('heightAsymLow'), $(
+            'heightGableWall'), $('heightGableRoof')].forEach(i => i.addEventListener('input', updateAll));
+        show2D.addEventListener('change', () => { $('viewer2d').classList.toggle('active', show2D.checked); if (show2D
+                .checked) draw2D(); });
+
+        // PDF
+        $('pdfBtn').addEventListener('click', async () => { const projectName = $('projectName').value || 'Plastenik';
+            renderer3d.render(scene, camera); await new Promise(r => requestAnimationFrame(r)); await new Promise(r => setTimeout(
+                r, 400)); const img3d = renderer3d.domElement.toDataURL('image/png'); let img2d = ''; const wasShowing2D = show2D
+                .checked; if (!wasShowing2D) { $('viewer2d').classList.add('active');
+                canvas2d.width = viewer3d.clientWidth;
+                canvas2d.height = 170; }
+            draw2D(); await new Promise(r => setTimeout(r, 200));
+            img2d = canvas2d.toDataURL('image/png'); if (!wasShowing2D) $('viewer2d').classList.remove('active'); const dims =
+                getDimensions(); const m = getMaterialSummary(); const h = dims.h || dims.h1 || (dims.hWall + dims.hRoof) || 2;
+            const ft = $('foundationType').options[$('foundationType').selectedIndex]?.text || '–'; const soilT = $('soilType')
+                .options[$('soilType').selectedIndex]?.text || '–'; const pvcD = $('pvcDiam').options[$('pvcDiam')
+                .selectedIndex]?.text || '–'; const snow = $('snowLoad').value,
+                windC = $('calcWindSpeed').value; const totalCost = document.getElementById('totalCost')?.textContent || '–'; let
+                content =
+                `<div style="text-align:left;font-family:'Segoe UI',sans-serif;color:#000;padding:10px;"><h2 style="color:#16a34a;border-bottom:2px solid #16a34a;padding-bottom:6px">📐 ${projectName} – Tehnička dokumentacija</h2><table style="width:100%;border-collapse:collapse;margin-bottom:10px;font-size:12px"><tr><td style="padding:3px 8px"><strong>Tip:</strong> ${dims.type}</td><td><strong>Dimenzije:</strong> ${dims.w}m × ${dims.L.toFixed(1)}m × ${h.toFixed(1)}m</td></tr><tr><td style="padding:3px 8px"><strong>Broj lukova:</strong> ${dims.nArches}</td><td><strong>Razmak:</strong> ${dims.spacing}m</td></tr><tr><td style="padding:3px 8px"><strong>Temeljenje:</strong> ${ft}</td><td><strong>Tlo:</strong> ${soilT}</td></tr><tr><td style="padding:3px 8px"><strong>PVC cijev:</strong> ${pvcD}</td><td><strong>Bočni prozori:</strong> ${m.windows} kom</td></tr><tr><td style="padding:3px 8px"><strong>Opterećenje snijeg:</strong> ${snow} kg/m²</td><td><strong>Opterećenje vjetar:</strong> ${windC} km/h</td></tr></table><h3 style="color:#16a34a">🎥 3D Prikaz</h3><img src="${img3d}" style="max-width:100%;border:1px solid #ccc;margin:6px 0;border-radius:4px"><h3 style="color:#16a34a">📐 2D Tlocrt</h3><img src="${img2d}" style="max-width:100%;border:1px solid #ccc;margin:6px 0;border-radius:4px"><h3 style="color:#16a34a">📊 Specifikacija materijala</h3><table style="width:100%;border-collapse:collapse;font-size:11px;margin:8px 0"><tr style="background:#e8f5e9"><th style="border:1px solid #ccc;padding:4px 6px">Materijal</th><th style="border:1px solid #ccc;padding:4px 6px">Jed.</th><th style="border:1px solid #ccc;padding:4px 6px">Kol.</th></tr><tr><td style="border:1px solid #ddd;padding:3px 6px">PVC cijevi (lukovi)</td><td style="border:1px solid #ddd;padding:3px 6px;text-align:center">kom</td><td style="border:1px solid #ddd;padding:3px 6px;text-align:center">${dims.nArches}</td></tr><tr><td style="border:1px solid #ddd;padding:3px 6px">Bočni prozori (PVC)</td><td style="border:1px solid #ddd;padding:3px 6px;text-align:center">kom</td><td style="border:1px solid #ddd;padding:3px 6px;text-align:center">${m.windows}</td></tr><tr><td style="border:1px solid #ddd;padding:3px 6px">Najlon</td><td style="border:1px solid #ddd;padding:3px 6px;text-align:center">m²</td><td style="border:1px solid #ddd;padding:3px 6px;text-align:center">${m.foilNeeded}</td></tr><tr><td style="border:1px solid #ddd;padding:3px 6px">Vrata</td><td style="border:1px solid #ddd;padding:3px 6px;text-align:center">kom</td><td style="border:1px solid #ddd;padding:3px 6px;text-align:center">${m.doors}</td></tr><tr><td style="border:1px solid #ddd;padding:3px 6px">Bačve</td><td style="border:1px solid #ddd;padding:3px 6px;text-align:center">kom</td><td style="border:1px solid #ddd;padding:3px 6px;text-align:center">${m.barrels}</td></tr><tr style="font-weight:700;background:#f0fdf4"><td colspan="2" style="border:1px solid #ccc;padding:4px 6px">Ukupna procjenjena cijena</td><td style="border:1px solid #ccc;padding:4px 6px;text-align:center">${totalCost} €</td></tr></table><p style="font-size:9px;color:#666;margin-top:12px;border-top:1px solid #ccc;padding-top:6px">Generisano: ${new Date().toLocaleDateString('hr-HR')} | Koordinatni sistem: (0,0,0) = centar prednje ivice, tlo | X=levo/desno, Y=visina, Z=dužina</p></div>`; const reportDiv = $(
+                    'report-container');
+            reportDiv.innerHTML = content;
+            reportDiv.style.cssText = 'position:fixed;left:0;top:0;width:800px;z-index:9999;background:#fff;'; await new Promise(
+                r => setTimeout(r, 500)); try { await html2pdf().set({ margin: [8, 8, 8, 8],
+                    filename: `${projectName.replace(/\s+/g,'-')}-${Date.now()}.pdf`, image: { type: 'jpeg',
+                    quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff',
+                    logging: false }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(
+                    reportDiv).save(); } catch (e) { console.error(e); }
+            reportDiv.style.cssText = 'position:absolute;left:-9999px;top:0;width:800px;background:#fff;'; });
+
+        function animate() { requestAnimationFrame(animate);
+            controls.update();
+            renderer3d.render(scene, camera); }
+        updateAll();
+        animate();
+        console.log('✅ Plastenik 3D Pro – Objedinjena verzija sa kockom pregleda.');
+    </script>
+</body>
+</html>
